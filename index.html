@@ -1,0 +1,1428 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Quiz Técnico em Administração — Prêmios &amp; Desafios</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #1e0b36;
+      --bg-purple: #2d1154;
+      --bg-card: #ffffff;
+      --text-dark: #1f1b2e;
+      --text-muted: #5a5278;
+      --accent-gold: #ffbe0b;
+      --accent-cyan: #00f5d4;
+
+      /* Cores estilo Kahoot para 5 alternativas */
+      --opt-a: #e21b3c;
+      --opt-a-dark: #b0122c;
+      --opt-b: #1368ce;
+      --opt-b-dark: #0d4fa1;
+      --opt-c: #d89e00;
+      --opt-c-dark: #a67900;
+      --opt-d: #26890c;
+      --opt-d-dark: #1b6308;
+      --opt-e: #7b2cbf;
+      --opt-e-dark: #5a189a;
+
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --shadow-card: 0 18px 40px rgba(10, 4, 24, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: radial-gradient(circle at 20% 20%, #46178f 0%, #250c4b 55%, #16062e 100%);
+      color: #ffffff;
+      user-select: none;
+    }
+
+    /* Formas geométricas decorativas no fundo */
+    .bg-shapes {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+      opacity: 0.14;
+    }
+    .bg-shapes span {
+      position: absolute;
+      display: block;
+      background: #ffffff;
+    }
+    .bg-shapes span:nth-child(1) {
+      width: 34vmax; height: 34vmax;
+      border-radius: 50%;
+      top: -12vmax; left: -10vmax;
+    }
+    .bg-shapes span:nth-child(2) {
+      width: 28vmax; height: 28vmax;
+      transform: rotate(45deg);
+      bottom: -10vmax; right: -8vmax;
+    }
+    .bg-shapes span:nth-child(3) {
+      width: 18vmax; height: 18vmax;
+      clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+      top: 18%; right: 8%;
+    }
+
+    /* Container principal sem rolagem para baixo e largura equilibrada */
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 1080px;
+      height: 100dvh;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      padding: clamp(10px, 2vh, 20px) clamp(12px, 2.5vw, 28px);
+      gap: clamp(10px, 1.8vh, 18px);
+      overflow: hidden;
+    }
+
+    /* Barra superior compacta */
+    .topbar {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 40px;
+    }
+
+    .brand-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 6px 14px;
+      border-radius: 999px;
+      backdrop-filter: blur(8px);
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800;
+      font-size: clamp(0.75rem, 1.6vw, 0.95rem);
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: clamp(0.74rem, 1.4vw, 0.86rem);
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.24);
+      transform: translateY(-1px);
+    }
+
+    /* Telas (apenas a ativa é exibida, sem scroll vertical) */
+    .screen {
+      display: none;
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      overflow: hidden;
+    }
+    .screen.active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ================= TELA INICIAL ================= */
+    #screen-start {
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hero-card {
+      width: 100%;
+      max-width: 640px;
+      max-height: 100%;
+      background: var(--bg-card);
+      color: var(--text-dark);
+      border-radius: var(--radius-lg);
+      padding: clamp(20px, 3.8vh, 38px) clamp(20px, 3.8vw, 38px);
+      box-shadow: var(--shadow-card);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: clamp(12px, 2.2vh, 20px);
+    }
+
+    .hero-pill {
+      background: #f0e7ff;
+      color: #5b21b6;
+      font-weight: 800;
+      font-size: clamp(0.72rem, 1.4vw, 0.85rem);
+      padding: 6px 14px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    .hero-title {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-size: clamp(1.45rem, 3.8vw, 2.35rem);
+      line-height: 1.15;
+      color: #1e0b36;
+    }
+
+    .hero-subtitle {
+      font-size: clamp(0.88rem, 1.7vw, 1.02rem);
+      color: var(--text-muted);
+      max-width: 500px;
+      line-height: 1.45;
+    }
+
+    .hero-stats {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .stat-chip {
+      background: #f6f4fb;
+      border: 1px solid #e6e0f5;
+      border-radius: 12px;
+      padding: 8px 14px;
+      font-size: clamp(0.78rem, 1.5vw, 0.9rem);
+      font-weight: 700;
+      color: #362859;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .hero-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 100%;
+      max-width: 380px;
+      margin-top: 4px;
+    }
+
+    .btn-primary-kahoot {
+      width: 100%;
+      background: #26890c;
+      color: #fff;
+      border: none;
+      border-bottom: 5px solid #195e07;
+      border-radius: var(--radius-md);
+      padding: clamp(12px, 2vh, 16px) 24px;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-size: clamp(1rem, 2.1vw, 1.2rem);
+      cursor: pointer;
+      transition: transform 0.1s ease, filter 0.15s ease;
+      letter-spacing: 0.4px;
+    }
+    .btn-primary-kahoot:hover {
+      filter: brightness(1.06);
+    }
+    .btn-primary-kahoot:active {
+      transform: translateY(3px);
+      border-bottom-width: 2px;
+    }
+
+    .btn-secondary-kahoot {
+      width: 100%;
+      background: #f3effb;
+      color: #46178f;
+      border: 2px solid #dfd5f7;
+      border-radius: var(--radius-md);
+      padding: clamp(9px, 1.5vh, 12px) 18px;
+      font-weight: 800;
+      font-size: clamp(0.84rem, 1.6vw, 0.95rem);
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .btn-secondary-kahoot:hover {
+      background: #e9e1fa;
+    }
+
+    /* ================= TELA DO QUIZ (QUADROS DE RESPOSTA MAIORES E SEM ROLAGEM) ================= */
+    #screen-quiz {
+      justify-content: center;
+      align-items: center;
+      gap: clamp(10px, 1.8vh, 16px);
+    }
+
+    .quiz-hud {
+      flex: 0 0 auto;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 14px;
+      padding: clamp(7px, 1.2vh, 10px) clamp(12px, 2vw, 18px);
+      backdrop-filter: blur(8px);
+    }
+
+    .hud-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 800;
+      font-size: clamp(0.8rem, 1.6vw, 0.98rem);
+    }
+
+    .timer-badge {
+      background: #7b2cbf;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      min-width: 66px;
+      justify-content: center;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-size: clamp(0.9rem, 1.9vw, 1.12rem);
+      transition: background 0.25s ease, transform 0.2s ease;
+    }
+    .timer-badge.warning {
+      background: #e21b3c;
+      animation: pulseWarn 0.7s infinite alternate;
+    }
+
+    @keyframes pulseWarn {
+      from { transform: scale(1); }
+      to { transform: scale(1.08); }
+    }
+
+    .timer-bar-wrap {
+      flex: 0 0 6px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .timer-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #00f5d4, #ffbe0b);
+      transition: width 0.25s linear;
+    }
+
+    /* Cartão da Pergunta */
+    .question-box {
+      flex: 0 1 auto;
+      width: 100%;
+      min-height: 76px;
+      max-height: 24dvh;
+      background: var(--bg-card);
+      color: var(--text-dark);
+      border-radius: var(--radius-lg);
+      padding: clamp(14px, 2.2vh, 22px) clamp(16px, 2.8vw, 30px);
+      box-shadow: var(--shadow-card);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .question-text {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800;
+      font-size: clamp(0.96rem, 2.1vw, 1.38rem);
+      line-height: 1.35;
+      color: #1c1033;
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* Grade de 5 Alternativas aumentada para dar mais conforto visual e de clique */
+    .options-grid {
+      flex: 1 1 auto;
+      width: 100%;
+      max-height: 500px;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      gap: clamp(10px, 1.6vh, 16px);
+    }
+
+    /* 5ª alternativa mais larga e centralizada na base */
+    .option-btn:nth-child(5) {
+      grid-column: 1 / -1;
+      max-width: 76%;
+      justify-self: center;
+    }
+
+    .option-btn {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: clamp(12px, 1.6vw, 18px);
+      width: 100%;
+      height: 100%;
+      min-height: 68px;
+      max-height: 146px;
+      padding: clamp(12px, 1.8vh, 20px) clamp(16px, 2vw, 24px);
+      border: none;
+      border-radius: var(--radius-md);
+      color: #ffffff;
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.12s ease, filter 0.15s ease, opacity 0.2s ease;
+      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.28);
+      overflow: hidden;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      filter: brightness(1.07);
+      transform: translateY(-2px);
+    }
+    .option-btn:active:not(:disabled) {
+      transform: translateY(2px);
+    }
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .opt-0 { background: var(--opt-a); box-shadow: 0 5px 0 var(--opt-a-dark); }
+    .opt-1 { background: var(--opt-b); box-shadow: 0 5px 0 var(--opt-b-dark); }
+    .opt-2 { background: var(--opt-c); box-shadow: 0 5px 0 var(--opt-c-dark); }
+    .opt-3 { background: var(--opt-d); box-shadow: 0 5px 0 var(--opt-d-dark); }
+    .opt-4 { background: var(--opt-e); box-shadow: 0 5px 0 var(--opt-e-dark); }
+
+    .opt-shape {
+      flex: 0 0 auto;
+      width: clamp(36px, 4.6vh, 46px);
+      height: clamp(36px, 4.6vh, 46px);
+      border-radius: 11px;
+      background: rgba(0, 0, 0, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-size: clamp(0.95rem, 1.85vw, 1.16rem);
+    }
+
+    .opt-label {
+      flex: 1 1 auto;
+      font-weight: 700;
+      font-size: clamp(0.88rem, 1.72vw, 1.08rem);
+      line-height: 1.3;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .option-btn.dimmed {
+      opacity: 0.35;
+      filter: grayscale(0.4);
+    }
+    .option-btn.correct-highlight {
+      outline: 4px solid #ffffff;
+      transform: scale(1.015);
+      opacity: 1 !important;
+      filter: brightness(1.1);
+    }
+
+    /* ================= RESPONSIVIDADE CELULAR ================= */
+    @media (max-width: 680px) {
+      #screen-quiz {
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .options-grid {
+        flex: 1 1 auto;
+        max-height: none;
+        grid-template-columns: 1fr;
+        grid-template-rows: repeat(5, 1fr);
+        gap: 8px;
+      }
+      .option-btn {
+        min-height: 0;
+        max-height: none;
+        padding: 10px 14px;
+      }
+      .option-btn:nth-child(5) {
+        grid-column: auto;
+        max-width: 100%;
+      }
+      .question-box {
+        max-height: 23dvh;
+        padding: 10px 14px;
+      }
+      .question-text {
+        font-size: clamp(0.88rem, 3.8vw, 1.06rem);
+        -webkit-line-clamp: 4;
+      }
+      .opt-label {
+        font-size: clamp(0.82rem, 3.5vw, 0.96rem);
+        -webkit-line-clamp: 2;
+      }
+      .opt-shape {
+        width: 30px;
+        height: 30px;
+        font-size: 0.85rem;
+      }
+    }
+
+    /* ================= OVERLAY DE FEEDBACK / PRÊMIO ================= */
+    .overlay-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(15, 6, 32, 0.84);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .overlay-backdrop.active {
+      display: flex;
+    }
+
+    .feedback-card {
+      width: 100%;
+      max-width: 460px;
+      background: #ffffff;
+      color: var(--text-dark);
+      border-radius: 24px;
+      padding: clamp(20px, 3.5vh, 32px) 24px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      animation: popIn 0.28s cubic-bezier(0.2, 1.3, 0.4, 1);
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.82); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .feedback-icon {
+      font-size: 3.4rem;
+      line-height: 1;
+    }
+
+    .feedback-title {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-size: 1.65rem;
+    }
+    .feedback-title.win { color: #1b7a06; }
+    .feedback-title.lose { color: #c91836; }
+
+    .prize-box {
+      width: 100%;
+      background: linear-gradient(135deg, #fff8dc, #ffecb3);
+      border: 2px dashed #f59e0b;
+      border-radius: 16px;
+      padding: 14px 16px;
+    }
+    .prize-box-label {
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #b45309;
+      margin-bottom: 4px;
+    }
+    .prize-box-name {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-size: 1.2rem;
+      color: #78350f;
+    }
+
+    .correct-answer-note {
+      font-size: 0.9rem;
+      color: #4b5563;
+      background: #f3f4f6;
+      padding: 10px 14px;
+      border-radius: 12px;
+      width: 100%;
+    }
+
+    /* ================= TELA FINAL ================= */
+    #screen-end {
+      align-items: center;
+      justify-content: center;
+    }
+
+    .end-card {
+      width: 100%;
+      max-width: 640px;
+      max-height: 100%;
+      background: #ffffff;
+      color: var(--text-dark);
+      border-radius: var(--radius-lg);
+      padding: clamp(18px, 3vh, 30px) clamp(18px, 3vw, 32px);
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: clamp(10px, 1.8vh, 16px);
+      overflow: hidden;
+    }
+
+    .end-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      width: 100%;
+    }
+
+    .end-stat {
+      background: #f5f2fc;
+      border-radius: 14px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+    .end-stat strong {
+      display: block;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-size: clamp(1.1rem, 2.5vw, 1.55rem);
+      color: #46178f;
+    }
+    .end-stat span {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .prizes-list-wrap {
+      flex: 0 1 auto;
+      max-height: 220px;
+      min-height: 70px;
+      width: 100%;
+      background: #fafafa;
+      border: 1px solid #ece8f5;
+      border-radius: 14px;
+      padding: 12px;
+      overflow-y: auto;
+      text-align: left;
+    }
+    .prizes-list-wrap h4 {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #5a5278;
+      margin-bottom: 8px;
+    }
+    .prize-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .prize-tag {
+      background: #fef3c7;
+      border: 1px solid #fcd34d;
+      color: #92400e;
+      font-weight: 700;
+      font-size: 0.84rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    /* ================= MODAL EDITOR DE QUESTÕES E PRÊMIOS ================= */
+    .modal-box {
+      width: 100%;
+      max-width: 720px;
+      max-height: 90dvh;
+      background: #ffffff;
+      color: var(--text-dark);
+      border-radius: 20px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+    .modal-header {
+      padding: 16px 22px;
+      background: #2d1154;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-header h3 {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 800;
+      font-size: 1.1rem;
+    }
+    .modal-body {
+      padding: 18px 22px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .form-group label {
+      font-weight: 700;
+      font-size: 0.84rem;
+      color: #362859;
+    }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1.5px solid #d8d0ec;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.9rem;
+    }
+    .saved-q-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: #f6f4fb;
+      border-radius: 10px;
+      font-size: 0.86rem;
+    }
+    .btn-del {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: none;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 60;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-shapes">
+    <span></span><span></span><span></span>
+  </div>
+  <canvas id="confetti-canvas"></canvas>
+
+  <div class="app-shell">
+    <!-- Barra Superior -->
+    <header class="topbar">
+      <div class="brand-badge">
+        <span>🎓</span>
+        <span>Técnico em Administração</span>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn-ghost" onclick="openEditor()">⚙️ Questões &amp; Prêmios</button>
+        <button class="btn-ghost" id="btn-restart-top" style="display:none;" onclick="goHome()">🏠 Início</button>
+      </div>
+    </header>
+
+    <!-- TELA 1: INÍCIO -->
+    <main id="screen-start" class="screen active">
+      <div class="hero-card">
+        <span class="hero-pill">Quiz Interativo com Prêmios</span>
+        <h1 class="hero-title">Desafio Técnico em Administração</h1>
+        <p class="hero-subtitle">
+          Responda às questões antes que o tempo acabe. A cada acerto, você conquista pontos e ganha um prêmio surpresa!
+        </p>
+
+        <div class="hero-stats">
+          <div class="stat-chip">📋 <span id="stat-total-q">10</span> Questões</div>
+          <div class="stat-chip">⏱️ 30s por questão</div>
+          <div class="stat-chip">🔀 Ordem Aleatória</div>
+        </div>
+
+        <div class="hero-buttons">
+          <button class="btn-primary-kahoot" onclick="startQuiz()">🚀 INICIAR QUIZ</button>
+          <button class="btn-secondary-kahoot" onclick="openEditor()">➕ Aumentar Questões / Editar Prêmios</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- TELA 2: JOGO -->
+    <section id="screen-quiz" class="screen">
+      <div class="quiz-hud">
+        <div class="hud-pill">
+          <span>Questão</span>
+          <span id="hud-progress" style="background:rgba(255,255,255,0.2);padding:3px 10px;border-radius:999px;">1 / 10</span>
+        </div>
+
+        <div class="hud-pill timer-badge" id="hud-timer">30s</div>
+
+        <div class="hud-pill">
+          <span>🏆</span>
+          <span id="hud-score">0 pts</span>
+        </div>
+      </div>
+
+      <div class="timer-bar-wrap">
+        <div class="timer-bar-fill" id="timer-bar"></div>
+      </div>
+
+      <div class="question-box">
+        <h2 class="question-text" id="question-text">Carregando pergunta...</h2>
+      </div>
+
+      <div class="options-grid" id="options-grid">
+        <!-- Botões A, B, C, D, E inseridos via JS -->
+      </div>
+    </section>
+
+    <!-- TELA 3: RESULTADO FINAL -->
+    <section id="screen-end" class="screen">
+      <div class="end-card">
+        <div style="font-size: 2.8rem; line-height: 1;">🏆</div>
+        <h2 class="hero-title" style="font-size: clamp(1.35rem, 3.2vw, 2rem);">Quiz Concluído!</h2>
+
+        <div class="end-summary-grid">
+          <div class="end-stat">
+            <strong id="end-score">0</strong>
+            <span>Pontuação</span>
+          </div>
+          <div class="end-stat">
+            <strong id="end-hits">0/10</strong>
+            <span>Acertos</span>
+          </div>
+          <div class="end-stat">
+            <strong id="end-prizes-count">0</strong>
+            <span>Prêmios</span>
+          </div>
+        </div>
+
+        <div class="prizes-list-wrap">
+          <h4>🎁 Prêmios Conquistados nesta Rodada:</h4>
+          <div class="prize-tags" id="end-prizes-list"></div>
+        </div>
+
+        <div class="hero-buttons" style="max-width: 420px;">
+          <button class="btn-primary-kahoot" onclick="startQuiz()">🔄 Jogar Novamente (Nova Ordem)</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODAL DE FEEDBACK A CADA RESPOSTA -->
+  <div class="overlay-backdrop" id="feedback-overlay">
+    <div class="feedback-card">
+      <div class="feedback-icon" id="fb-icon">🎉</div>
+      <h3 class="feedback-title win" id="fb-title">Resposta Certa!</h3>
+      <p id="fb-points" style="font-weight: 800; color: #46178f;">+950 pontos</p>
+
+      <div class="prize-box" id="fb-prize-box">
+        <div class="prize-box-label">🎁 Você ganhou um prêmio:</div>
+        <div class="prize-box-name" id="fb-prize-name">Vale +0,5 ponto extra</div>
+      </div>
+
+      <div class="correct-answer-note" id="fb-correct-note" style="display:none;"></div>
+
+      <button class="btn-primary-kahoot" onclick="nextQuestion()">Próxima Questão ➡️</button>
+    </div>
+  </div>
+
+  <!-- MODAL DE GERENCIAMENTO DE QUESTÕES E PRÊMIOS -->
+  <div class="overlay-backdrop" id="editor-overlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>⚙️ Gerenciar Questões e Prêmios</h3>
+        <button class="btn-ghost" onclick="closeEditor()">✕ Fechar</button>
+      </div>
+      <div class="modal-body">
+        <div style="background:#f5f2fc; padding:14px; border-radius:14px; display:flex; flex-direction:column; gap:10px;">
+          <strong style="color:#2d1154;">➕ Adicionar Nova Questão</strong>
+          <div class="form-group">
+            <label>Enunciado da Pergunta</label>
+            <input type="text" id="new-q-text" placeholder="Digite a pergunta..." />
+          </div>
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px;">
+            <div class="form-group"><label>Alternativa A</label><input type="text" id="new-opt-0" /></div>
+            <div class="form-group"><label>Alternativa B</label><input type="text" id="new-opt-1" /></div>
+            <div class="form-group"><label>Alternativa C</label><input type="text" id="new-opt-2" /></div>
+            <div class="form-group"><label>Alternativa D</label><input type="text" id="new-opt-3" /></div>
+            <div class="form-group" style="grid-column: 1 / -1;"><label>Alternativa E</label><input type="text" id="new-opt-4" /></div>
+          </div>
+          <div class="form-group">
+            <label>Alternativa Correta</label>
+            <select id="new-q-correct">
+              <option value="0">Alternativa A</option>
+              <option value="1">Alternativa B</option>
+              <option value="2">Alternativa C</option>
+              <option value="3">Alternativa D</option>
+              <option value="4">Alternativa E</option>
+            </select>
+          </div>
+          <button class="btn-primary-kahoot" style="padding:10px; font-size:0.95rem;" onclick="addNewQuestion()">Salvar Questão</button>
+        </div>
+
+        <div class="form-group">
+          <label>🎁 Lista de Prêmios Sorteados ao Acertar (1 por linha)</label>
+          <textarea id="prizes-textarea" rows="4"></textarea>
+          <button class="btn-secondary-kahoot" onclick="savePrizes()">Salvar Lista de Prêmios</button>
+        </div>
+
+        <div class="form-group">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <label>📋 Questões Cadastradas (<span id="editor-q-count">10</span>)</label>
+            <button class="btn-del" onclick="resetDefaultQuestions()">Restaurar 10 Padrão</button>
+          </div>
+          <div id="editor-q-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const FIXED_TIME = 30;
+
+    const DEFAULT_QUESTIONS = [
+      {
+        q: "De acordo com o roteiro, qual é a principal importância do curso Técnico em Administração para a formação dos estudantes?",
+        options: [
+          "Ensinar exclusivamente a preencher planilhas e documentos.",
+          "Preparar os estudantes apenas para trabalhar em bancos.",
+          "Desenvolver habilidades de planejamento, tomada de decisões e resolução de problemas.",
+          "Capacitar os estudantes somente para abrir empresas.",
+          "Ensinar atividades exclusivamente relacionadas à contabilidade."
+        ],
+        correct: 2
+      },
+      {
+        q: "A Administração é considerada uma área versátil porque:",
+        options: [
+          "Permite trabalhar somente em empresas de grande porte.",
+          "Seus conhecimentos podem ser aplicados em diferentes organizações e situações da vida cotidiana.",
+          "Está relacionada apenas ao controle financeiro.",
+          "É utilizada exclusivamente por profissionais que ocupam cargos de liderança.",
+          "Não exige conhecimentos tecnológicos."
+        ],
+        correct: 1
+      },
+      {
+        q: "Segundo o roteiro, uma das habilidades desenvolvidas durante o curso é a tomada de decisões com base em:",
+        options: [
+          "Opiniões pessoais e suposições.",
+          "Experiências de outras pessoas, exclusivamente.",
+          "Informações aleatórias.",
+          "Dados e informações.",
+          "Preferências individuais, sem planejamento."
+        ],
+        correct: 3
+      },
+      {
+        q: "No setor financeiro de uma organização, o Técnico em Administração pode atuar principalmente:",
+        options: [
+          "Na criação de campanhas publicitárias.",
+          "No recrutamento de funcionários.",
+          "No controle do fluxo de caixa, contas e custos.",
+          "Na fabricação de produtos.",
+          "Na elaboração de projetos arquitetônicos."
+        ],
+        correct: 2
+      },
+      {
+        q: "Qual das atividades abaixo está relacionada à área de Recursos Humanos?",
+        options: [
+          "Organização de estoques e mercadorias.",
+          "Controle de compras e fornecedores.",
+          "Desenvolvimento de campanhas de vendas.",
+          "Apoio ao recrutamento e treinamento de funcionários.",
+          "Controle exclusivo das receitas da empresa."
+        ],
+        correct: 3
+      },
+      {
+        q: "O profissional Técnico em Administração pode atuar na área de marketing e vendas com a finalidade de:",
+        options: [
+          "Organizar exclusivamente os documentos financeiros.",
+          "Ajudar as marcas a se posicionarem no mercado e aumentarem suas vendas.",
+          "Realizar somente o pagamento dos funcionários.",
+          "Controlar exclusivamente a produção industrial.",
+          "Substituir todas as funções da direção da empresa."
+        ],
+        correct: 1
+      },
+      {
+        q: "Na área de logística e operações, uma das principais responsabilidades do profissional é:",
+        options: [
+          "Realizar entrevistas de emprego.",
+          "Elaborar campanhas de publicidade.",
+          "Organizar estoques, compras e processos.",
+          "Desenvolver exclusivamente estratégias financeiras.",
+          "Administrar apenas os salários dos funcionários."
+        ],
+        correct: 2
+      },
+      {
+        q: "Segundo o roteiro, em quais tipos de organizações o Técnico em Administração pode trabalhar?",
+        options: [
+          "Somente em empresas comerciais.",
+          "Exclusivamente em indústrias e bancos.",
+          "Apenas em órgãos públicos.",
+          "Em comércios, indústrias, prestadoras de serviços, startups e cooperativas, entre outras organizações.",
+          "Somente em empresas multinacionais."
+        ],
+        correct: 3
+      },
+      {
+        q: "O que significa ter visão sistêmica dentro de uma organização?",
+        options: [
+          "Conhecer apenas as atividades do próprio setor.",
+          "Compreender como as diferentes áreas da organização se relacionam e se conectam.",
+          "Concentrar todas as decisões em um único funcionário.",
+          "Trabalhar sem considerar os objetivos da empresa.",
+          "Priorizar exclusivamente os resultados financeiros."
+        ],
+        correct: 1
+      },
+      {
+        q: "Qual conjunto apresenta características importantes do perfil de quem conclui o curso Técnico em Administração?",
+        options: [
+          "Individualismo, improvisação e falta de comunicação.",
+          "Desorganização, competitividade e ausência de ética.",
+          "Organização, comunicação clara, ética e espírito de liderança.",
+          "Dependência constante de ordens e ausência de iniciativa.",
+          "Foco exclusivo em resultados financeiros."
+        ],
+        correct: 2
+      }
+    ];
+
+    const DEFAULT_PRIZES = [
+      "🍫 Bombom / Chocolate",
+      "⭐ +0,5 Ponto Extra na Atividade",
+      "🎟️ Vale-Dica na Próxima Avaliação",
+      "🍭 Pirulito / Bala Especial",
+      "👏 Salva de Palmas da Turma + Destaque Gestor",
+      "🏅 Selo Gestor(a) do Dia",
+      "🎁 Brinde Surpresa do Professor",
+      "🚀 Bônus Liderança Estratégica"
+    ];
+
+    function cloneQuestions(list) {
+      return list.map(item => ({
+        q: item.q,
+        options: [...item.options],
+        correct: item.correct
+      }));
+    }
+
+    let questionsBank = [];
+    let prizesBank = [];
+
+    try {
+      const savedQ = localStorage.getItem("adm_quiz_questions_v6");
+      questionsBank = savedQ ? JSON.parse(savedQ) : cloneQuestions(DEFAULT_QUESTIONS);
+    } catch (e) {
+      questionsBank = cloneQuestions(DEFAULT_QUESTIONS);
+    }
+
+    try {
+      const savedP = localStorage.getItem("adm_quiz_prizes_v6");
+      prizesBank = savedP ? JSON.parse(savedP) : [...DEFAULT_PRIZES];
+    } catch (e) {
+      prizesBank = [...DEFAULT_PRIZES];
+    }
+
+    let sessionQuestions = [];
+    let currentIndex = 0;
+    let score = 0;
+    let hits = 0;
+    let wonPrizes = [];
+    let timeLeft = FIXED_TIME;
+    let timerInterval = null;
+    let answered = false;
+
+    const LETTERS = ["A", "B", "C", "D", "E"];
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function updateHomeStats() {
+      document.getElementById("stat-total-q").textContent = questionsBank.length;
+    }
+
+    function showScreen(id) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      document.getElementById("btn-restart-top").style.display = id === "screen-start" ? "none" : "inline-flex";
+    }
+
+    function goHome() {
+      clearInterval(timerInterval);
+      document.getElementById("feedback-overlay").classList.remove("active");
+      updateHomeStats();
+      showScreen("screen-start");
+    }
+
+    function startQuiz() {
+      if (questionsBank.length === 0) {
+        alert("Adicione pelo menos 1 questão antes de iniciar!");
+        return;
+      }
+
+      sessionQuestions = shuffleArray(questionsBank).map(item => {
+        const indexedOptions = item.options.map((text, idx) => ({
+          text,
+          isCorrect: idx === item.correct
+        }));
+        const shuffledOptions = shuffleArray(indexedOptions);
+        return {
+          q: item.q,
+          options: shuffledOptions.map(o => o.text),
+          correct: shuffledOptions.findIndex(o => o.isCorrect)
+        };
+      });
+
+      currentIndex = 0;
+      score = 0;
+      hits = 0;
+      wonPrizes = [];
+
+      showScreen("screen-quiz");
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      answered = false;
+      const current = sessionQuestions[currentIndex];
+
+      document.getElementById("hud-progress").textContent = `${currentIndex + 1} / ${sessionQuestions.length}`;
+      document.getElementById("hud-score").textContent = `${score} pts`;
+      document.getElementById("question-text").textContent = current.q;
+
+      const grid = document.getElementById("options-grid");
+      grid.innerHTML = "";
+
+      current.options.forEach((optText, idx) => {
+        const btn = document.createElement("button");
+        btn.className = `option-btn opt-${idx}`;
+        btn.innerHTML = `
+          <span class="opt-shape">${LETTERS[idx]}</span>
+          <span class="opt-label">${optText}</span>
+        `;
+        btn.onclick = () => selectAnswer(idx);
+        grid.appendChild(btn);
+      });
+
+      startTimer();
+    }
+
+    function startTimer() {
+      clearInterval(timerInterval);
+      timeLeft = FIXED_TIME;
+      const timerBadge = document.getElementById("hud-timer");
+      const timerBar = document.getElementById("timer-bar");
+
+      timerBadge.classList.remove("warning");
+      timerBadge.textContent = `${timeLeft}s`;
+      timerBar.style.width = "100%";
+
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        timerBadge.textContent = `${Math.max(0, timeLeft)}s`;
+        timerBar.style.width = `${(Math.max(0, timeLeft) / FIXED_TIME) * 100}%`;
+
+        if (timeLeft <= 7) {
+          timerBadge.classList.add("warning");
+        }
+
+        if (timeLeft <= 0) {
+          clearInterval(timerInterval);
+          handleTimeout();
+        }
+      }, 1000);
+    }
+
+    function selectAnswer(selectedIndex) {
+      if (answered) return;
+      answered = true;
+      clearInterval(timerInterval);
+
+      const current = sessionQuestions[currentIndex];
+      const buttons = document.querySelectorAll(".option-btn");
+
+      buttons.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (idx === current.correct) {
+          btn.classList.add("correct-highlight");
+        } else {
+          btn.classList.add("dimmed");
+        }
+      });
+
+      const isRight = selectedIndex === current.correct;
+      setTimeout(() => showFeedback(isRight, false), 550);
+    }
+
+    function handleTimeout() {
+      if (answered) return;
+      answered = true;
+      const current = sessionQuestions[currentIndex];
+      const buttons = document.querySelectorAll(".option-btn");
+
+      buttons.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (idx === current.correct) {
+          btn.classList.add("correct-highlight");
+        } else {
+          btn.classList.add("dimmed");
+        }
+      });
+
+      setTimeout(() => showFeedback(false, true), 550);
+    }
+
+    function showFeedback(isRight, isTimeout) {
+      const current = sessionQuestions[currentIndex];
+      const overlay = document.getElementById("feedback-overlay");
+      const icon = document.getElementById("fb-icon");
+      const title = document.getElementById("fb-title");
+      const ptsEl = document.getElementById("fb-points");
+      const prizeBox = document.getElementById("fb-prize-box");
+      const prizeName = document.getElementById("fb-prize-name");
+      const note = document.getElementById("fb-correct-note");
+
+      if (isRight) {
+        hits++;
+        const earned = Math.round(500 + (timeLeft / FIXED_TIME) * 500);
+        score += earned;
+        document.getElementById("hud-score").textContent = `${score} pts`;
+
+        const randomPrize = prizesBank[Math.floor(Math.random() * prizesBank.length)] || "🎁 Prêmio Especial";
+        wonPrizes.push(randomPrize);
+
+        icon.textContent = "🎉";
+        title.textContent = "Resposta Correta!";
+        title.className = "feedback-title win";
+        ptsEl.textContent = `+${earned} pontos`;
+        ptsEl.style.display = "block";
+
+        prizeBox.style.display = "block";
+        prizeName.textContent = randomPrize;
+        note.style.display = "none";
+        launchConfetti();
+      } else {
+        icon.textContent = isTimeout ? "⏰" : "❌";
+        title.textContent = isTimeout ? "Tempo Esgotado!" : "Resposta Incorreta!";
+        title.className = "feedback-title lose";
+        ptsEl.style.display = "none";
+        prizeBox.style.display = "none";
+
+        note.style.display = "block";
+        note.innerHTML = `<strong>Alternativa correta:</strong> ${LETTERS[current.correct]}) ${current.options[current.correct]}`;
+      }
+
+      overlay.classList.add("active");
+    }
+
+    function nextQuestion() {
+      document.getElementById("feedback-overlay").classList.remove("active");
+      currentIndex++;
+
+      if (currentIndex < sessionQuestions.length) {
+        renderQuestion();
+      } else {
+        finishQuiz();
+      }
+    }
+
+    function finishQuiz() {
+      showScreen("screen-end");
+      document.getElementById("end-score").textContent = `${score} pts`;
+      document.getElementById("end-hits").textContent = `${hits}/${sessionQuestions.length}`;
+      document.getElementById("end-prizes-count").textContent = wonPrizes.length;
+
+      const listEl = document.getElementById("end-prizes-list");
+      listEl.innerHTML = "";
+
+      if (wonPrizes.length === 0) {
+        listEl.innerHTML = `<span style="color:#6b7280;font-size:0.9rem;">Nenhum prêmio conquistado desta vez. Tente novamente!</span>`;
+      } else {
+        wonPrizes.forEach(p => {
+          const tag = document.createElement("span");
+          tag.className = "prize-tag";
+          tag.textContent = p;
+          listEl.appendChild(tag);
+        });
+        launchConfetti();
+      }
+    }
+
+    /* ================= EDITOR DE QUESTÕES E PRÊMIOS ================= */
+    function openEditor() {
+      document.getElementById("prizes-textarea").value = prizesBank.join("\n");
+      renderEditorList();
+      document.getElementById("editor-overlay").classList.add("active");
+    }
+
+    function closeEditor() {
+      document.getElementById("editor-overlay").classList.remove("active");
+      updateHomeStats();
+    }
+
+    function renderEditorList() {
+      document.getElementById("editor-q-count").textContent = questionsBank.length;
+      const container = document.getElementById("editor-q-list");
+      container.innerHTML = "";
+
+      questionsBank.forEach((item, idx) => {
+        const div = document.createElement("div");
+        div.className = "saved-q-item";
+        div.innerHTML = `
+          <span><strong>${idx + 1}.</strong> ${item.q}</span>
+          <button class="btn-del" onclick="deleteQuestion(${idx})">Excluir</button>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function addNewQuestion() {
+      const q = document.getElementById("new-q-text").value.trim();
+      const opts = [0, 1, 2, 3, 4].map(i => document.getElementById(`new-opt-${i}`).value.trim());
+      const correct = parseInt(document.getElementById("new-q-correct").value, 10);
+
+      if (!q || opts.some(o => !o)) {
+        alert("Preencha o enunciado e todas as 5 alternativas (A, B, C, D e E).");
+        return;
+      }
+
+      questionsBank.push({ q, options: opts, correct });
+      localStorage.setItem("adm_quiz_questions_v6", JSON.stringify(questionsBank));
+
+      document.getElementById("new-q-text").value = "";
+      [0, 1, 2, 3, 4].forEach(i => document.getElementById(`new-opt-${i}`).value = "");
+      renderEditorList();
+      updateHomeStats();
+    }
+
+    function deleteQuestion(idx) {
+      questionsBank.splice(idx, 1);
+      localStorage.setItem("adm_quiz_questions_v6", JSON.stringify(questionsBank));
+      renderEditorList();
+      updateHomeStats();
+    }
+
+    function resetDefaultQuestions() {
+      questionsBank = cloneQuestions(DEFAULT_QUESTIONS);
+      localStorage.setItem("adm_quiz_questions_v6", JSON.stringify(questionsBank));
+      renderEditorList();
+      updateHomeStats();
+    }
+
+    function savePrizes() {
+      const lines = document.getElementById("prizes-textarea").value
+        .split("\n")
+        .map(l => l.trim())
+        .filter(Boolean);
+
+      if (lines.length === 0) {
+        alert("Informe pelo menos 1 prêmio.");
+        return;
+      }
+      prizesBank = lines;
+      localStorage.setItem("adm_quiz_prizes_v6", JSON.stringify(prizesBank));
+      alert("Lista de prêmios salva com sucesso!");
+    }
+
+    /* ================= CONFETES ================= */
+    function launchConfetti() {
+      const canvas = document.getElementById("confetti-canvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ["#ffbe0b", "#fb5607", "#ff006e", "#8338ec", "#3a86ff", "#00f5d4"];
+      const particles = Array.from({ length: 75 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * 120,
+        size: 6 + Math.random() * 7,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vy: 3 + Math.random() * 5,
+        vx: -2 + Math.random() * 4,
+        rot: Math.random() * 360
+      }));
+
+      let frames = 0;
+      function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += 6;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+          ctx.restore();
+        });
+        frames++;
+        if (frames < 95) requestAnimationFrame(animate);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      animate();
+    }
+
+    updateHomeStats();
+  </script>
+</body>
+</html>
